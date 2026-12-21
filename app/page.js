@@ -1,0 +1,1 @@
+export default function Page(){return <iframe title="Vastra AI" src="/mobile.html" allow="camera" style={{border:0,width:'100%',height:'100dvh',display:'block'}}/>}
