@@ -1,0 +1,1 @@
+export const metadata={title:'Vastra AI',manifest:'/manifest.json',appleWebApp:{capable:true}}; export const viewport={width:'device-width',initialScale:1,themeColor:'#713d69'}; export default function Layout({children}){return <html lang="en"><body style={{margin:0}}>{children}</body></html>}
