@@ -1,0 +1,7 @@
+create table public.items(id uuid primary key, owner uuid not null default auth.uid() references auth.users(id), name text not null, supplier text not null, location text, purchase_date date not null, cost numeric(12,2) not null check(cost>0), extra numeric(12,2) not null check(extra>=0), target numeric(12,2) not null check(target>0), margin numeric not null check(margin between 0 and 95), photo text not null, vector jsonb not null, sold_price numeric(12,2) check(sold_price>0), buyer text, sold_at timestamptz, created_at timestamptz default now(), check ((sold_price is null and sold_at is null) or (sold_price is not null and sold_at is not null and buyer is not null)));
+alter table public.items enable row level security;
+create policy own_read on public.items for select to authenticated using(owner=auth.uid());
+create policy own_insert on public.items for insert to authenticated with check(owner=auth.uid() and sold_price is null);
+create policy own_sale on public.items for update to authenticated using(owner=auth.uid() and sold_price is null) with check(owner=auth.uid() and sold_price is not null);
+revoke update on public.items from authenticated;
+grant update(sold_price,buyer,sold_at) on public.items to authenticated;
