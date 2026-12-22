@@ -32,6 +32,8 @@ drop policy if exists exchange_rates_read_authenticated on public.exchange_rates
 create policy exchange_rates_read_authenticated on public.exchange_rates
   for select to authenticated using(true);
 grant select on public.exchange_rates to authenticated;
+-- Allow authenticated owners to record the rate snapshot alongside their own sale.
+-- The rate is also stored on each item so historic calculations never depend on refreshes.
 -- Writes to rates are intentionally not granted to browser clients.
 -- Rate snapshots are saved on each item/sale for immutable historical accounting.
 
@@ -73,5 +75,7 @@ end $$;
 -- Keep old records intact and explicitly label their legacy target/sale currency.
 update public.items set target_currency='INR' where target_currency is null;
 update public.items set sold_currency='INR' where sold_price is not null and sold_currency is null;
+
+grant update(sold_price,buyer,sold_at,sold_currency,sale_rate_to_inr) on public.items to authenticated;
 
 commit;
